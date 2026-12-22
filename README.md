@@ -1,67 +1,103 @@
-# 🌀 Kulaydoscope: Color Clash Arena
-*Spin the colors. Own the chaos.* **Kulay** (Filipino for color) + **kaleidoscope**. A WebGL (Three.js) multiplayer arena: Team Mango vs Team Ube, six animal fighters, power-ups, maps, a shop and a live kaleidoscope title screen drawn by a fragment shader (it follows your mouse, and clicking sends out a color ring).
+# Kulaydoscope: Color Clash Arena
 
-Title screen extras: click the logo letters to play a note, click a character to hear their voice and catchphrase, hover for stat bars.
+Kulaydoscope is a multiplayer paint battle game that runs in the browser. Two teams, Mango and Ube, try to cover more of the arena floor with their color before the round ends, and they can knock out players on the other team. I made it for Lab 4 (In-Browser Graphics & Multiplayer Loop). The name is "kulay" (Filipino for color) plus "kaleidoscope", because the title screen is a live kaleidoscope.
 
-Cast: Pusa (cat/Striker), Bantay (bulldog/Brawler), Kuwago (owl/Sniper), Alimango (crab/Bomber), Tandang (rooster/Blazer), Kalabaw (carabao/Roller). Drawn procedurally as 2D standees on board-game style token bases (no external art files).
-Run: `npm install && npm start` then open http://localhost:3000 (rooms via `?room=CODE`, max 10 players each).
+![Title screen](docs/previews/01-title.png)
 
-Env vars: `PORT`, `ROUND` (seconds, default 150), `MIN_PLAYERS` (bots fill up to this many, default 6; use 0 for humans only).
+## Built solo, with bots as the stand-ins
 
-## Deploy (public)
-Any Node host works (Render, Railway, Fly.io). Build: `npm install`. Start: `npm start`. It uses `PORT` and serves WebSockets on the same port, `/healthz` for health checks. Three.js is served from the server itself, so no CDN is needed.
-Quick alternative for class: `ngrok http 3000` and share the https link.
+I made this project alone, so I have no group members. The activity says that if a member can't join the demo, someone should stand in. In my case the bots are the stand-ins. The game fills every room with bots (up to 6 players in total, each marked "bot") so there are always two full teams, and I can record a proper multiplayer match by myself. Real players can still join the same room with a room code, and the bots leave as more real players come in. A room holds up to 10 players.
 
-## Live demo checklist
-1. Deploy early and test from a phone on mobile data (touch controls) and a laptop.
-2. Everyone joins ONE room with their own real name; a stand-in joins under the absent member's name.
-3. Use `ROUND=90` for a shorter demo; keep `MIN_PLAYERS=6` so the arena is never empty.
-4. Record: lobby/room list, class pick, power-ups, a kill + 5s respawn, then the final scoreboard. Show the floor shader in `public/index.html`.
-5. Have a backup: local run plus ngrok if the host is slow.
+## How I made it
 
-## Controls
-Desktop: WASD, mouse aim, click/Space fire, Shift dash, 1-4 swap class. Touch: left stick move, right stick aim (fires when pushed), DASH button, 1-4 buttons.
+I started with a simple idea: two teams paint the floor and the team with more floor wins. I built that first, then added things one version at a time and playtested each one: characters with HP and weapons, knockouts with a 5 second respawn, bots, power-ups, a coin shop, five maps, music and sound, an announcer, and finally 3D characters and props.
 
-## Maps, coins and the shop (v4)
-- 4 maps: Cross Court, Pillar Grid, The Divide, Open Field. The map is picked when a room is created (join-screen dropdown) and then rotates each round. `ROTATE=0` keeps one map (good for a demo).
-- Coins: +1 per 10 painted tiles, +30 per kill, +5 per power-up, round bonus (win 100 / draw 50 / loss 25).
-- Shop (B key or the Shop button): 6 upgrades x 5 levels (Vitality, Agility, Firepower, Ink Tank, Power-up Boost, Dash Drive) plus two weapons to unlock (5 Blazer SMG, 6 Roller).
-- Progress is tied to a token in the browser (localStorage) and saved server-side to `data/profiles.json`. On hosts with ephemeral disks set `DATA_DIR` to a mounted volume, otherwise coins reset on redeploy. Clearing browser data loses the token.
-- Demo tip: start with a fresh browser, or pre-seed `data/profiles.json` with coins so you can show buying during the recording.
+I did not use a game engine or a template. The server, the game rules and the client are all custom code, and the only libraries are Three.js and ws. I built it step by step with an AI assistant (Claude) helping me write and test the code, while I decided what to build, playtested every version and gave feedback. The 3D models and the voice are from other sources, listed in `CREDITS.md`.
 
+## Tech stack
 
+- **Node.js** server with plain `http` and the **ws** library for WebSockets. It runs the rooms, the game rules, hit checks, the bots and the coin saving.
+- **Three.js (r160) on WebGL2** for all rendering. The paint floor and the title screen kaleidoscope are GLSL shaders.
+- **Plain HTML and JavaScript** for the client, in one file (`public/index.html`), with no build step.
+- **Web Audio API** for the music and sound effects. The music is generated in code.
+- **3D models** from Kenney's free kits (weapons, buildings, trees). The six animal characters and four of the weapons are modeled in code.
+- **Announcer voice** clips made with the Kokoro text-to-speech model and processed with ffmpeg.
 
-## v9: real 3D art, real voice
-- **3D characters:** the six fighters are now 3D board-game style tokens (glossy pieces on a team-colored base) that face where you aim, walk-bob, recoil when firing, flash red when hit and topple when knocked out. The lobby cards are live 3D renders of them.
-- **Weapons:** real 3D models. The Striker's blaster and the Blazer's repeater are Kenney assets; the shotgun, sniper rifle, bomb launcher and paint roller are modeled in the same flat low-poly style. Shots and muzzle flashes now come from the barrel.
-- **Maps:** Kenney buildings, trees and a fountain replace the old posts, with a town ring and fence around the arena, a sun with real cast shadows, and per-map sky and ground colors. Collision still uses simple circles, so gameplay is unchanged.
-- **Announcer:** recorded neural-voice clips (not browser speech), each performed differently: slower with pauses for "What... the?!" and "Oh... my... God!", faster and brighter for the early ladder, stadium echo on big moments. They are layered with a crowd gasp, a cheering crowd that grows with the streak, ad-libs ("Yeah!", "Whoa!"), and an airhorn at the top tier. Also voiced: the 3-2-1-Fight countdown, Kaos Time, Ink Storm, Sudden Death, round winners and shutdowns. If the clips fail to load it falls back to the browser voice.
-- Credits and licenses: see CREDITS.md. Everything loads from your own server (no CDN).
+## How to run it
 
-## v8: Pista Night theme, five maps, kill announcer
-- **Theme "Pista Night":** a tiled plaza floor with a slow roaming light pool, bunting (banderitas) strung around the arena, and lantern-post pillars with floating parol stars. Each map recolors the floor and sky.
-- **Maps** (all left/right mirror-symmetric, so neither team has an edge): Plaza Mayor, Palengke Maze (market stalls, mud aisles), Ilog Crossing (river with two bridges), Sinulog Arena (open ring of speed lanes around a healing center), Kaleido Court (rings of pillars). The map is chosen when a room is created, then rotates each round (`ROTATE=0` to keep one).
-- **Zones** (visible rings on the floor and minimap): green **healing spring** (fast regen), yellow **speed lane** (1.6x), brown **mud** (0.6x), blue **river** (0.5x). Bots use them too.
-- **Sudden death:** if the round ends within 20 tiles of a tie, it goes to a 15-second overtime once.
-- **Kill announcer:** a streak ladder that resets when you die: First Kill, Double Kill, Triple Kill, Quadra Kill, Bravo, Great, Excellent, What the?, Oh my God, then "Nothing can stop me now!" on every kill from 10 up. You get a banner, a stinger sound, a spoken voice and screen shake. Other players' streaks of 5 or more show as a banner only. Settings (speaker button) has an announcer volume slider and on/off.
-  - The voice is the browser's built-in text-to-speech (no audio files), so it sounds different per device: Edge and Chrome on desktop usually have good male voices. The browser only allows speech after you have clicked on the page once, which joining the game does. If a browser has no voices you still get the banner and stinger.
-- **Checks you can re-run:** `node tools/mapcheck.js` (symmetry, pinch points, reachability of spawns, pads and zones) and `node tools/ttk.js` (weapon balance). Design check of the UI: `npx impeccable detect public/index.html` (currently clean).
+You need Node.js 18 or newer.
 
-## v6: intensity update
-Previews: `docs/previews/` (lobby, countdown, gameplay, shop, Kaos Time, scoreboard).
-- **Round flow:** 3-2-1 warm-up (no shooting), then play. **Kaos Time** in the last 30s: +25% damage, power-up pads respawn 3x faster, red arena rim, music speeds up.
-- **Ink Storm** hazard: a red circle appears for 3 seconds, then erases the paint inside and deals 35 damage. Dodge it, or lure enemies into it.
-- **Kill streaks and bounties:** 3 / 5 / 7 / 10 kills in a life get announced; ending a streak of 3+ pays a coin bounty.
-- **Bot difficulty** (Chill / Normal / Sweaty / Kaos, chosen when a room is created). Bots use utility AI: they score fight, heal, grab-a-power-up and paint, pick the best, and keep a small bonus for the current action so they do not flip-flop. Higher tiers aim better, shoot faster and go for power-ups.
-- **Emotes:** Z X C V. **Minimap** (top right). **Map preview** and difficulty picker in the lobby.
-- **Audio** (`audio-design` skill): buses Master (limiter) <- Music <- MusicDuck, and SFX. Volume sliders are squared (0 = silent). Music is the "Kulaydoscope" theme (A minor, Am-F-C-G) scheduled on the audio clock with 4 layers that switch on bar lines (up fast, down after 2 bars). It ducks on KOs and explosions and is muffled while you are down. Weapon sounds differ per class and are positional (volume by distance, stereo pan). M mutes, the speaker button opens volume sliders.
-- **Effects:** paint-burst particles, muzzle flashes, dash afterimages and FOV kick, hit flashes, floating damage numbers.
+```
+npm install
+npm start
+```
 
-## Balance and juice notes (v5)
-- `node tools/ttk.js` prints a time-to-kill table for every class vs 70/100/150/180 HP and flags classes outside the target band. Re-run it after changing the `CL` table in `server.js` (needs `npm install` first).
-- Fire rate uses a scheduled clock (no drift at low FPS). Screen shake is smooth, decaying "trauma"; the Calm button (top-left) turns shake and flashes off.
-- Known limit: no lag compensation yet. Hits are checked on the server's current positions: fine for a LAN or classroom, noticeable on high-latency links.
+Then open http://localhost:3000 in a browser.
 
-## Troubleshooting
-- Scene frozen or empty after joining: hard refresh (Ctrl+Shift+R), then press F12 and open Console. Any red error is also printed in a red bar at the bottom of the game; send a screenshot of it.
-- The bottom-left hint ends with `[WebGL2]` when the browser is using WebGL2 (handy for the demo video).
+To play with others, they open the same page and type the same room code. On the same Wi-Fi they use `http://YOUR-IP:3000`. Over the internet, host it (Render, Railway or Fly.io) or run `ngrok http 3000`.
+
+Optional settings: `PORT`, `ROUND` (round length in seconds, default 150) and `MIN_PLAYERS` (how many players the bots fill up to, default 6; use 0 for no bots). Coins and upgrades are saved to `data/profiles.json`.
+
+## How to play
+
+1. Pick a character, type your name and a room code. If you are creating the room, also pick a map and the bot difficulty (Chill, Normal, Sweaty or Kaos).
+2. Cover more floor with your team's color than the other team before time runs out. Standing on your own color makes you faster, heals you and refills your ink. Enemy color slows you down.
+3. Shooting uses ink. Knock out enemies to bench them for 5 seconds.
+
+| Action | Keyboard and mouse | Touch |
+|---|---|---|
+| Move | W A S D | left stick |
+| Aim and fire | mouse, click | right stick |
+| Dash | Shift | Dash button |
+| Change character (next life) | 1 to 6 | number buttons |
+| Shop | B | Shop button |
+| Emotes | Z X C V | |
+| Mute | M | |
+
+## Features
+
+**Game**
+- Rounds of 2:30 with a 3-2-1 countdown, a team percentage bar and a final scoreboard that names the MVP.
+- Kaos Time in the last 30 seconds: more damage and faster power-up respawns. If the score is nearly tied, there is a 15 second sudden death.
+- Ink Storm: a red circle warns for 3 seconds, then wipes the paint inside it and hurts anyone standing there.
+- Power-ups: heal, haste, overdrive and an ink bomb.
+
+**Characters and weapons**
+- Six characters, each with its own weapon: Pusa the cat (blaster), Bantay the bulldog (shotgun), Kuwago the owl (sniper), Alimango the crab (paint bomb launcher), Tandang the rooster (rapid gun) and Kalabaw the carabao (paint roller). The last two are unlocked in the shop.
+- Dash, HP, and a healing effect on your own paint.
+
+**Maps** (all are mirror-symmetric so neither team has an advantage)
+- Plaza Mayor, Palengke Maze, Ilog Crossing, Sinulog Arena and Kaleido Court. The map changes every round.
+- Floor zones: healing springs, speed lanes, mud and river.
+
+**Coins and shop**
+- You earn coins from painting, knockouts, power-ups and winning.
+- The shop has 6 upgrades with 5 levels each (health, speed, damage, ink, power-up strength, dash) and the 2 extra weapons.
+
+**Bots**
+- They decide between fighting, healing, grabbing power-ups and painting. The four difficulty levels change their aim, speed and fire rate.
+
+**Sound**
+- Adaptive music with four layers that build up as the match gets tense, different sounds for each weapon, and an announcer for kill streaks: First Kill, Double Kill, Triple Kill, Quadra Kill, Bravo, Great, Excellent, What the?!, Oh my God!, and Nothing can stop me now! for every kill from 10 up. Higher streaks add a crowd and an airhorn. The announcer also calls the countdown, Kaos Time, Ink Storm and the winner.
+
+**Interface**
+- Minimap, emotes, volume sliders for music, effects and announcer, a Calm button that turns off screen shake and flashes, and a title screen where you can click the letters and the characters.
+
+**Multiplayer and server**
+- Rooms with codes, up to 10 players each. The server checks movement speed, ink and weapon cooldowns, and limits how fast a client can send messages.
+
+## Screenshots
+
+![Choosing a character](docs/previews/02-lobby-character.png)
+![Plaza Mayor](docs/previews/07-plaza-mayor.png)
+![Ilog Crossing](docs/previews/09-ilog-crossing.png)
+![Kill announcer](docs/previews/12-announcer.png)
+![Shop](docs/previews/04-shop.png)
+![Scoreboard](docs/previews/06-scoreboard.png)
+
+## Files
+
+- `server.js`: the game server.
+- `public/index.html`: the whole client. `public/assets/` has the models and voice clips.
+- `tools/`: scripts I used to check the maps (`mapcheck.js`) and the weapon balance (`ttk.js`).
+- `CREDITS.md`: licenses for the models and the voice.
