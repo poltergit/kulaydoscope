@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/logo.png" alt="Kulaydoscope logo" width="640">
+</p>
+
 # Kulaydoscope: Color Clash Arena
 
 Kulaydoscope is a multiplayer paint battle game that runs in the browser. Two teams, Mango and Ube, try to cover more of the arena floor with their color before the round ends, and they can knock out players on the other team. I made it for Lab 4 (In-Browser Graphics & Multiplayer Loop). The name is "kulay" (Filipino for color) plus "kaleidoscope", because the title screen is a live kaleidoscope.
