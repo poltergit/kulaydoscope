@@ -1,2 +1,2 @@
-{ "name": "kulaydoscope", "version": "8.0.0", "description": "Kulaydoscope: team color-clash arena (WebGL multiplayer)", "main": "server.js",
+{ "name": "kulaydoscope", "version": "9.0.0", "description": "Kulaydoscope: team color-clash arena (WebGL multiplayer)", "main": "server.js",
   "scripts": { "start": "node server.js" }, "engines": { "node": ">=18" }, "dependencies": { "three": "0.160.0", "ws": "^8.18.0" } }

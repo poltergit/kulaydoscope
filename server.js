@@ -14,7 +14,8 @@ const CL = {
 };
 const PIL = [[0, 0, 3], [0, -18, 2.2], [0, 18, 2.2], [-12, -10, 2.5], [12, -10, 2.5], [-12, 10, 2.5], [12, 10, 2.5], [-21, 0, 2], [21, 0, 2]];
 const PADS = [[-7, -6], [7, -6], [-7, 6], [7, 6]]; // power-up pads: 1 heal, 2 haste, 3 overdrive, 4 ink bomb
-const MIME = { '.html': 'text/html', '.js': 'text/javascript' };
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.mp3': 'audio/mpeg', '.json': 'application/json', '.md': 'text/plain' };
+const ADDONS = path.join(__dirname, 'node_modules/three/examples/jsm');
 const rooms = {}, ips = {};
 const ring = (n, rad, off, r) => Array.from({ length: n }, (_, k) => { const a = (off + 360 * k / n) * Math.PI / 180; return [+(Math.cos(a) * rad).toFixed(2), +(Math.sin(a) * rad).toFixed(2), r]; });
 const mir = a => a.flatMap(([x, z, ...r]) => x === 0 ? [[x, z, ...r]] : [[x, z, ...r], [-x, z, ...r]]); // define the left half, mirror it (fairness)
@@ -58,8 +59,10 @@ const srv = http.createServer((q, r) => {
   if (u === '/healthz') return r.end('ok');
   if (u === '/rooms') { r.setHeader('Content-Type', 'application/json'); return r.end(JSON.stringify(Object.values(rooms).map(x => ({ id: x.id, n: humans(x) })))); }
   if (u === '/profile') { const t = new URL(q.url, 'http://x').searchParams.get('t'); r.setHeader('Content-Type', 'application/json'); return r.end(JSON.stringify({ ...pub(okTok(t) && profs[t] || newProf()), maps: MAPS.map(m => m.n), md: MAPS.map(m => ({ pil: m.pil, pads: m.pads, zones: m.zones, theme: m.theme })), diffs: DIFF.map(d => d.n) })); }
-  const f = u === '/vendor/three.js' ? THREE : path.join(PUB, u === '/' ? 'index.html' : u);
-  if (f !== THREE && !f.startsWith(PUB)) return r.end();
+  const addon = u.startsWith('/vendor/addons/') ? path.join(ADDONS, u.slice(15)) : null;
+  const f = addon || (u === '/vendor/three.js' ? THREE : path.join(PUB, u === '/' ? 'index.html' : u));
+  if (addon ? !f.startsWith(ADDONS) : (f !== THREE && !f.startsWith(PUB))) return r.end();
+  if (addon || u.startsWith('/assets/')) r.setHeader('Cache-Control', 'public, max-age=3600');
   fs.readFile(f, (e, d) => { if (e) { r.statusCode = 404; return r.end('Not found'); } r.setHeader('Content-Type', MIME[path.extname(f)] || 'text/plain'); r.end(d); });
 });
 const wss = new WebSocketServer({ server: srv, maxPayload: 1024 });

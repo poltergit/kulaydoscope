@@ -30,6 +30,14 @@ Desktop: WASD, mouse aim, click/Space fire, Shift dash, 1-4 swap class. Touch: l
 - Demo tip: start with a fresh browser, or pre-seed `data/profiles.json` with coins so you can show buying during the recording.
 
 
+
+## v9: real 3D art, real voice
+- **3D characters:** the six fighters are now 3D board-game style tokens (glossy pieces on a team-colored base) that face where you aim, walk-bob, recoil when firing, flash red when hit and topple when knocked out. The lobby cards are live 3D renders of them.
+- **Weapons:** real 3D models. The Striker's blaster and the Blazer's repeater are Kenney assets; the shotgun, sniper rifle, bomb launcher and paint roller are modeled in the same flat low-poly style. Shots and muzzle flashes now come from the barrel.
+- **Maps:** Kenney buildings, trees and a fountain replace the old posts, with a town ring and fence around the arena, a sun with real cast shadows, and per-map sky and ground colors. Collision still uses simple circles, so gameplay is unchanged.
+- **Announcer:** recorded neural-voice clips (not browser speech), each performed differently: slower with pauses for "What... the?!" and "Oh... my... God!", faster and brighter for the early ladder, stadium echo on big moments. They are layered with a crowd gasp, a cheering crowd that grows with the streak, ad-libs ("Yeah!", "Whoa!"), and an airhorn at the top tier. Also voiced: the 3-2-1-Fight countdown, Kaos Time, Ink Storm, Sudden Death, round winners and shutdowns. If the clips fail to load it falls back to the browser voice.
+- Credits and licenses: see CREDITS.md. Everything loads from your own server (no CDN).
+
 ## v8: Pista Night theme, five maps, kill announcer
 - **Theme "Pista Night":** a tiled plaza floor with a slow roaming light pool, bunting (banderitas) strung around the arena, and lantern-post pillars with floating parol stars. Each map recolors the floor and sky.
 - **Maps** (all left/right mirror-symmetric, so neither team has an edge): Plaza Mayor, Palengke Maze (market stalls, mud aisles), Ilog Crossing (river with two bridges), Sinulog Arena (open ring of speed lanes around a healing center), Kaleido Court (rings of pillars). The map is chosen when a room is created, then rotates each round (`ROTATE=0` to keep one).
